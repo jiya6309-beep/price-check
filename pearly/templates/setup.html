@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PEARLY · First start</title>
+<style>body{margin:0;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;background:#14243a;color:#1d2433;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.box{background:#fff;border-radius:16px;padding:32px;width:min(420px,92vw)}h1{margin:0 0 4px}p{color:#475467}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d0d5dd;border-radius:8px;font:15px inherit;min-height:44px}
+button{margin-top:18px;width:100%;background:#1f4e78;color:#fff;border:0;border-radius:10px;padding:13px;font:600 15px inherit;min-height:48px}.msg{background:#fef3f2;color:#b42318;padding:10px;border-radius:8px}</style></head>
+<body><form class="box" method="post" action="/setup"><h1>Welcome to PEARLY</h1>
+<p>First start: create the admin account. The admin can add the other staff in Settings.</p>
+{% if msg %}<div class="msg">{{ msg }}</div>{% endif %}
+<label for="n">Your name</label><input id="n" name="name" required>
+<label for="p">PIN (4 to 8 digits)</label><input id="p" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required>
+<button>Create admin account</button></form></body></html>

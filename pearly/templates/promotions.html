@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}Promotions{% endblock %}
+{% block body %}
+<div class="row between"><div><h1>Promotions</h1><div class="lead">The prices PEARLY checks against, from the staff promotion Excel.</div></div></div>
+<div class="grid2">
+  <section class="card">
+    {% if cur %}<div class="row between"><b style="font-size:17px">{{ cur.period }} · in use</b>
+      <span class="chip c-OK">{{ cur.promo_start }} – {{ cur.promo_end }}</span></div>
+    <div class="hint">{{ cur.source_file.split('/')[-1].split('\\')[-1] }} · {{ cur.items }} items · loaded {{ cur.loaded_at[:10] }}</div>
+    <div class="hint">Buy period {{ cur.buy_start }} – {{ cur.buy_end }}{% if cur.bl_start %} · Bega &amp; Lactalis {{ cur.bl_start }} – {{ cur.bl_end }}{% endif %}</div>
+    <div class="hint">Not checked: {{ cur.skipped }} combo / volume-deal rows{% if cur.stale_sheets %} · old sheets skipped: {{ cur.stale_sheets }}{% endif %}</div>
+    {% if cur.unlinked %}<div class="hint" style="color:var(--tc)">{{ cur.unlinked }} items not linked to NSG barcodes yet (see below)</div>{% endif %}
+    {% else %}<b>No staff promotion Excel loaded yet.</b>{% endif %}
+  </section>
+  <form class="card" method="post" action="/promotions/upload" enctype="multipart/form-data">
+    <b>Add an Excel</b>
+    <label class="f">Which file</label><select name="kind"><option value="staff">Staff promotion Excel (MAIN sheet)</option><option value="nsg">NSG promotion Excel (for barcodes)</option></select>
+    <label class="f">File</label><input type="file" name="file" accept=".xlsx" required>
+    <div class="hint" style="margin:6px 0 10px">Add next period's file about 10 days before it starts. Add the NSG Excel first, then the staff Excel.</div>
+    <button>Upload</button>
+  </form>
+</div>
+{% if cur %}
+<div class="pills row"><a href="/promotions" class="{{ 'on' if not sup }}">All suppliers</a>
+{% for s in sups %}<a href="/promotions?sup={{ s.supplier|urlencode }}" class="{{ 'on' if sup==s.supplier }}">{{ s.supplier }} {{ s.n }}</a>{% endfor %}</div>
+<form class="row" method="get"><input type="hidden" name="sup" value="{{ sup }}"><input type="text" name="q" value="{{ q }}" placeholder="Find a product, e.g. Pepsi 600" style="max-width:380px"><button class="light">Find</button></form>
+<div class="scroll"><table class="t">
+  <thead><tr><th style="width:36%">Product</th><th class="num">Ctn</th><th class="num">NSW</th><th class="num">QLD</th><th class="num">VIC</th><th class="num">SA</th><th>Supplier</th><th>Linked</th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.description }}</td><td class="num">{{ i.ctn_qty }}</td>
+  {% for st in ['nsw','qld','vic','sa'] %}<td class="num">{{ '$%.2f' % i['price_'+st] if i['price_'+st] is not none else '—' }}</td>{% endfor %}
+  <td>{{ i.supplier }}</td><td class="hint">{{ 'yes' if i.nsg_title else 'no' }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if unlinked %}<details class="card"><summary>{{ unlinked|length }} items not linked to NSG barcodes</summary>
+<div class="hint" style="margin:8px 0">These rows have no NSG block with the same name (often distributor-only items). PEARLY checks them only once a product code is linked to them in Product Mapping (column "Staff promo item").</div>
+<table class="t"><tbody>{% for i in unlinked %}<tr><td>{{ i.supplier }}</td><td>{{ i.description }}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
+{% endif %}
+{% if nsg %}<div class="hint">NSG Excels loaded: {% for p in nsg %}{{ p.period }} ({{ p.n }} rows){% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+{% endblock %}

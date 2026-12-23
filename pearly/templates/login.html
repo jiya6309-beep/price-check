@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PEARLY · Log in</title>
+<style>body{margin:0;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;background:#14243a;color:#1d2433;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.box{background:#fff;border-radius:16px;padding:32px;width:min(380px,92vw)}h1{margin:0 0 4px}p{color:#475467;margin:0 0 18px}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}input,select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d0d5dd;border-radius:8px;font:15px inherit;min-height:44px}
+button{margin-top:18px;width:100%;background:#1f4e78;color:#fff;border:0;border-radius:10px;padding:13px;font:600 15px inherit;min-height:48px}.msg{background:#fef3f2;color:#b42318;padding:10px;border-radius:8px}</style></head>
+<body><form class="box" method="post" action="/login"><h1>PEARLY</h1><p>Log in with your name and PIN.</p>
+{% if msg %}<div class="msg">{{ msg }}</div>{% endif %}
+<label for="n">Name</label><select id="n" name="name">{% for n in names %}<option>{{ n }}</option>{% endfor %}</select>
+<label for="p">PIN</label><input id="p" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+<button>Log in</button></form></body></html>

@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}Approvals{% endblock %}
+{% block body %}
+<div><h1>Approvals</h1>
+<div class="lead">PEARLY found something new and filled in what it could. Check it and approve. PEARLY keeps running meanwhile.</div></div>
+{% for it in items %}
+<form class="card" method="post" action="/approvals/{{ it.id }}" style="display:flex;flex-direction:column;gap:10px">
+  <div class="row"><span class="chip" style="background:#eff4ff;color:#1849a9">{{ {'supplier':'New supplier','site':'New store name'}.get(it.kind, it.kind) }}</span>
+    <b>{{ it.title }}</b><span class="hint" style="margin-left:auto">{{ it.created_at }}</span></div>
+  {% if it.kind == 'supplier' %}
+  <div class="hint">Top of the document: "{{ it.data.top_text }}"</div>
+  <div class="grid">
+    <div><label class="f">Supplier name</label><input type="text" name="name" required></div>
+    <div><label class="f">Name in account Excel</label><input type="text" name="account_name"></div>
+    <div><label class="f">Words on invoice (to recognise it)</label><input type="text" name="words" placeholder="e.g. slick chicks; abn {{ it.data.abn }}" required></div>
+    <div><label class="f">Folder name</label><input type="text" name="folder"></div>
+    <div><label class="f">Prices on invoice are</label><select name="gst"><option>Ex GST</option><option>Incl GST</option></select></div>
+    <div><label class="f">Allowed difference ($)</label><input type="text" name="tol" value="0.21"></div>
+  </div>
+  <div class="hint">PEARLY has no reader for a new supplier's layout yet, so its documents still come to To check until one is built.</div>
+  {% elif it.kind == 'site' %}
+  <div class="row"><label class="f" style="margin:0">Store</label>
+    <select name="folder" style="max-width:360px">{% for s in sites %}<option value="{{ s['Folder name'] }}" {% if s['Folder name']==it.data.folder %}selected{% endif %}>{{ s['Site name'] or s['Folder name'] }}</option>{% endfor %}</select>
+    <span class="hint">Approve = save "{{ it.data.alias }}" as another name for this store.</span></div>
+  {% endif %}
+  <div class="row"><button class="green" name="decision" value="approve">Approve</button>
+    <button class="redline" name="decision" value="reject" formnovalidate>Reject</button>
+    {% if it.doc_id %}<a href="/documents/{{ it.doc_id }}">See the document</a>{% endif %}</div>
+</form>
+{% else %}<div class="card">Nothing waiting for approval.</div>{% endfor %}
+
+{% if learned %}<div class="card"><b>Product codes learned recently (from To check)</b>
+<table class="t" style="margin-top:10px"><tbody>{% for e in learned %}<tr><td>{{ e.detail }}</td><td class="hint">by {{ e.user }} · {{ e.ts }}</td></tr>{% endfor %}</tbody></table>
+<div class="hint" style="margin-top:6px">To undo one, change it in Product Mapping.xlsx (Settings).</div></div>{% endif %}
+{% if done %}<details class="card"><summary>Decided recently</summary>
+<table class="t" style="margin-top:10px"><tbody>{% for a in done %}<tr><td>{{ a.title }}</td><td>{{ a.status }}</td><td class="hint">{{ a.decided_by }} · {{ a.decided_at }}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
+{% endblock %}

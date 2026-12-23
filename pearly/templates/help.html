@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Help{% endblock %}
+{% block body %}
+<div><h1>Help</h1><div class="lead">How PEARLY works, in short.</div></div>
+<div class="card">
+<h2>Every run</h2>
+<ol class="hint" style="color:var(--ink)">
+<li>Managers scan into each store's <b>{{ cfg.scan_folder }}</b> folder in SharePoint.</li>
+<li>PEARLY waits until a scan has finished uploading, then reads it on this PC (text layer or local OCR).</li>
+<li>It splits combined scans (invoice + docket), recognises the supplier, and reads each line. Every line must pass the invoice's own maths.</li>
+<li>Prices are compared with the staff promotion Excel, using the SOP rule for that supplier.</li>
+<li>The PDF gets the red stamp (<b>Name: {{ cfg.checker_name }}</b> / result / date), ticks and crosses, a new name (e.g. <code>A PC INV 814560240 21102026</code>) and is filed in <code>INVOICES\(month)\SUPPLIER\INV</code>.</li>
+<li>Anything PEARLY can't prove goes to <b>PEARLY TO CHECK</b> in that month's folder, and appears on the To check page.</li>
+</ol>
+<h2>Safety rules</h2>
+<ul class="hint" style="color:var(--ink)">
+<li>A reading by the local AI is kept only if the maths passes and a second read agrees.</li>
+<li>PEARLY never stamps PRICE ERROR from an AI reading alone. It sends it to To check instead.</li>
+<li>Originals are kept for {{ cfg.backup_days }} days in {{ cfg.backup_dir }}.</li>
+<li>Combos and volume deals (e.g. "SPECIAL 12 CASE BUY") are not checked.</li>
+</ul>
+<h2>File name letters</h2>
+<div class="hint" style="color:var(--ink)">X = Xero · A = account Excel · DM = docket matched · PC = price checked · PRICE ERROR / NO PC as the result. PEARLY adds only A, DM and the result; X is added by whoever enters it in Xero.</div>
+</div>
+{% endblock %}

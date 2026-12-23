@@ -1,0 +1,18 @@
+# keys, database, backups - never commit
+data/
+.venv/
+__pycache__/
+*.pyc
+# company data: real scans, reports, promo files, filled-in settings
+demo/
+reports/
+settings/*.backup-*.xlsx
+settings/*.upload.xlsx
+*.pearly-tmp.pdf
+# company files: stay on the office PC only (PEARLY creates blank ones if missing)
+settings/*.xlsx
+templates_xlsx/*.xlsx
+# update signing key: never commit
+keys/
+dist/
+installer/build/

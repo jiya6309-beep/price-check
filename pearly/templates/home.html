@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block body %}
+{% if update %}
+<div class="msg row between"><div><b>Update ready: v{{ update.version }}</b>{% if not update.ok %} · <span style="color:#b42318">{{ update.why }}</span>{% endif %}</div>
+<a class="btn" href="/settings#updates">See what's new</a></div>
+{% endif %}
+{% for w in warns %}<div class="warn">{{ w }}</div>{% endfor %}
+
+<div><h1>Today</h1><div class="lead">{{ now_label or '' }}{{ stores }} stores watched{% if status.last_run %} · last check {{ status.last_run[11:16] }}{% endif %}</div></div>
+
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <div class="row">
+    <div style="flex:1;min-width:260px" id="live">
+      {% if status.running %}<b>Checking new scans…</b> <span class="hint">{{ status.done }} of {{ status.total }} files · {{ status.current }}</span>
+      {% else %}<b>{{ 'Waiting' if cfg.auto_run else 'Paused' }}</b> <span class="hint">{{ 'checks again automatically every %d min' % cfg.auto_run_minutes if cfg.auto_run else 'automatic checking is off' }}</span>{% endif %}
+    </div>
+    <form method="post" action="/autorun">
+      {% if cfg.auto_run %}<input type="hidden" name="enabled" value="off"><button class="redline">Pause</button>
+      {% else %}<input type="hidden" name="enabled" value="on"><input type="hidden" name="minutes" value="{{ cfg.auto_run_minutes }}"><button class="light">Turn on automatic</button>{% endif %}
+    </form>
+    <form method="post" action="/run"><button class="big" {% if status.running %}disabled{% endif %}>Check now</button></form>
+  </div>
+  <div class="bar"><div id="bar" style="width:{{ (100 * status.done / status.total) | round if status.running and status.total else 0 }}%"></div></div>
+  <div class="hint" id="stations">{% if status.running %}Reading {{ status.stations.read }} · AI {{ status.stations.ai }} · Filing {{ status.stations.finish }} · {{ status.pages }} pages read{% endif %}</div>
+</section>
+
+<div class="grid">
+  <div class="stat"><div class="n">{{ today.total or 0 }}</div><div class="l">Checked today</div></div>
+  <div class="stat"><div class="n" style="color:var(--ok)">{{ today['PRICE OK'] or 0 }}</div><div class="l">Price OK</div></div>
+  <a class="stat" href="/documents?status=PRICE+ERROR&when=today"><div class="n" style="color:var(--err)">{{ today['PRICE ERROR'] or 0 }}</div><div class="l">Price error</div></a>
+  <div class="stat"><div class="n" style="color:var(--grey)">{{ today['NO PC'] or 0 }}</div><div class="l">No promo items</div></div>
+  <a class="stat" href="/tocheck" style="background:var(--tcbg);border-color:#fedf89"><div class="n" style="color:var(--tc)">{{ n_tocheck }}</div><div class="l">To check by staff →</div></a>
+</div>
+
+<div class="grid2">
+  <div class="card"><b>{{ 'Free plan · everything read on this PC' if not cfg.azure.enabled else 'Azure on · ₹%d of ₹%d this month' % (azure_inr, cfg.azure.monthly_cap_inr) }}</b>
+    <div class="hint">{{ 'Nothing is sent online.' if not cfg.azure.enabled else 'Only failed pages go to Azure (company Microsoft account).' }}</div></div>
+  <div class="card"><b>Local AI: {{ 'on' if ai_on else ('switched off' if not cfg.local_ai.enabled else 'not running') }}</b>
+    <div class="hint">{{ ai_today.calls }} hard rows read today · daily limit {{ cfg.local_ai.daily_limit }}</div></div>
+</div>
+
+<div>
+  <div class="row between" style="margin-bottom:10px"><h2>Just checked</h2><a href="/documents">All documents</a></div>
+  <div class="scroll"><table class="t">
+    <thead><tr><th style="width:22%">Store</th><th style="width:16%">Supplier</th><th style="width:14%">Number</th><th style="width:14%">Result</th><th>Filed as</th></tr></thead>
+    <tbody>{% for d in latest %}
+    <tr><td>{{ d.site }}</td><td>{{ d.supplier or '?' }}</td><td><a href="/documents/{{ d.id }}">{{ d.doc_no or '—' }}</a></td>
+    <td><span class="chip c-{{ (d.status or '').replace(' ','-') }}">{{ d.status }}</span></td>
+    <td class="hint">{{ (d.current_path or '').split('INVOICES')[-1] }}</td></tr>
+    {% else %}<tr><td colspan="5">Nothing checked yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<script>
+{% if status.running %}
+setInterval(async () => {
+  const s = await (await fetch('/api/status')).json();
+  if (!s.running) { location.href = '/?msg=Checking finished'; return; }
+  document.getElementById('live').innerHTML = '<b>Checking new scans…</b> <span class="hint">' + s.done + ' of ' + s.total + ' files · ' + s.current + '</span>';
+  document.getElementById('bar').style.width = (s.total ? Math.round(100 * s.done / s.total) : 0) + '%';
+  document.getElementById('stations').textContent = 'Reading ' + s.stations.read + ' · AI ' + s.stations.ai + ' · Filing ' + s.stations.finish + ' · ' + s.pages + ' pages read';
+}, 2000);
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEARLY · {% block title %}{% endblock %}</title>
+<style>
+  :root { --ink:#1d2433; --muted:#475467; --line:#e4e7ec; --bg:#f4f6f9; --brand:#1f4e78; --navy:#14243a;
+          --ok:#067647; --okbg:#ecfdf3; --err:#b42318; --errbg:#fef3f2; --tc:#b54708; --tcbg:#fffaeb; --grey:#344054; --greybg:#f2f4f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  a { color:var(--brand); } a:hover { color:var(--navy); }
+  .layout { display:flex; flex-wrap:wrap; min-height:100vh; }
+  nav { flex:1 1 230px; max-width:250px; background:var(--navy); padding:24px 14px; display:flex; flex-direction:column; gap:4px; }
+  nav .logo { color:#fff; font-size:24px; font-weight:700; letter-spacing:1px; padding:0 12px; }
+  nav .sub { color:#9fb3c8; font-size:13px; padding:0 12px 18px; }
+  nav a { display:flex; justify-content:space-between; align-items:center; color:#d6e1ec; text-decoration:none; padding:11px 12px; border-radius:8px; min-height:44px; }
+  nav a:hover { background:#1e3552; color:#fff; }
+  nav a.on { background:#2b4f7a; color:#fff; font-weight:600; }
+  .badge { background:#f79009; color:#1d2433; border-radius:10px; padding:0 9px; font-size:13px; font-weight:600; }
+  nav .foot { margin-top:auto; padding:14px 12px 0; border-top:1px solid #2b4060; color:#9fb3c8; font-size:13px; }
+  nav .foot a { display:inline; padding:0; min-height:0; color:#d6e1ec; }
+  main { flex:999 1 560px; min-width:0; padding:28px 36px; max-width:1180px; display:flex; flex-direction:column; gap:18px; }
+  h1 { font-size:28px; margin:0; } h2 { font-size:18px; margin:6px 0 0; }
+  .lead { color:var(--muted); margin:4px 0 0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:16px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; text-decoration:none; color:var(--ink); }
+  .stat .n { font-size:30px; font-weight:700; } .stat .l { color:var(--muted); font-size:14px; }
+  .t { width:100%; border-collapse:separate; border-spacing:0; overflow:clip; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  .t th, .t td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; font-size:14px; }
+  .t th { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); background:#f9fafb; }
+  .t tr:last-child td { border-bottom:0; }
+  .scroll { overflow-x:auto; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .chip { display:inline-block; border-radius:20px; padding:2px 10px; font-size:13px; font-weight:600; white-space:nowrap; }
+  .c-PRICE-OK, .c-OK { background:var(--okbg); color:var(--ok); }
+  .c-PRICE-ERROR { background:var(--errbg); color:var(--err); }
+  .c-NO-PC, .c-NOT-ON-PROMO, .c-DOCKET { background:var(--greybg); color:var(--grey); }
+  .c-TO-CHECK, .c-PENDING { background:var(--tcbg); color:var(--tc); }
+  button, .btn { display:inline-block; background:var(--brand); color:#fff; border:0; border-radius:10px; padding:11px 18px; font:600 14px inherit; font-family:inherit; cursor:pointer; text-decoration:none; min-height:44px; }
+  button.big { font-size:15px; padding:12px 26px; min-height:48px; }
+  button.light, .btn.light { background:#fff; color:#344054; border:1px solid #d0d5dd; }
+  button.green { background:var(--ok); } button.redline { background:#fff; color:var(--err); border:1px solid #fda29b; }
+  button:disabled { opacity:.5; cursor:default; }
+  input[type=text], input[type=password], input[type=number], select { padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font:14px inherit; font-family:inherit; width:100%; min-height:44px; background:#fff; }
+  label.f { display:block; font-weight:600; font-size:13px; color:#344054; margin:10px 0 4px; }
+  .hint { color:var(--muted); font-size:13px; font-weight:400; }
+  .msg { background:#eaf2fb; border:1px solid #b6d4f5; padding:12px 16px; border-radius:12px; }
+  .warn { background:var(--tcbg); border:1px solid #fedf89; padding:12px 16px; border-radius:12px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .between { justify-content:space-between; }
+  .bar { height:10px; background:#eef0f3; border-radius:6px; overflow:hidden; } .bar > div { height:100%; background:var(--brand); }
+  .pills a { display:inline-block; border:1px solid #d0d5dd; border-radius:20px; padding:8px 16px; text-decoration:none; color:#344054; background:#fff; font-size:14px; }
+  .pills a.on { background:var(--navy); color:#fff; border-color:var(--navy); font-weight:600; }
+  .opt { display:flex; gap:10px; align-items:center; border:1px solid #d0d5dd; border-radius:10px; padding:10px 12px; min-height:44px; margin-bottom:8px; }
+  code { background:#eef2f7; padding:1px 6px; border-radius:4px; }
+  details summary { cursor:pointer; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="logo">PEARLY</div>
+  <div class="sub">Price check bot · v{{ version }}</div>
+  <a href="/" class="{{ 'on' if nav=='home' }}">Home</a>
+  <a href="/tocheck" class="{{ 'on' if nav=='tocheck' }}">To check {% if n_tocheck %}<span class="badge">{{ n_tocheck }}</span>{% endif %}</a>
+  <a href="/approvals" class="{{ 'on' if nav=='approvals' }}">Approvals {% if n_approvals %}<span class="badge">{{ n_approvals }}</span>{% endif %}</a>
+  <a href="/documents" class="{{ 'on' if nav in ('documents','document') }}">Documents</a>
+  <a href="/promotions" class="{{ 'on' if nav=='promotions' }}">Promotions</a>
+  <a href="/reports" class="{{ 'on' if nav=='reports' }}">Reports &amp; Excels</a>
+  <a href="/settings" class="{{ 'on' if nav=='settings' }}">Settings</a>
+  <a href="/help" class="{{ 'on' if nav=='help' }}">Help</a>
+  <div class="foot">
+    {% if promo_now %}Promotion: {{ promo_now.period }}<br>{{ promo_now.promo_start }} – {{ promo_now.promo_end }}<br>{% endif %}
+    {{ me.name }} · <a href="/logout">Log out</a>
+  </div>
+</nav>
+<main>
+{% if msg %}<div class="msg">{{ msg }}</div>{% endif %}
+{% block body %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

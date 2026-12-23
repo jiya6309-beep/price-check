@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% block title %}To check{% endblock %}
+{% block body %}
+<div><h1>To check</h1>
+<div class="lead">Files PEARLY couldn't finish. Each one is in its store's <b>PEARLY TO CHECK</b> folder. Fix it here, or check it by hand.</div></div>
+<div class="pills row">
+  <a href="/tocheck" class="{{ 'on' if not kind }}">All {{ all_count }}</a>
+  {% for k, n in kinds.items() %}<a href="/tocheck?kind={{ k|urlencode }}" class="{{ 'on' if kind==k }}">{{ k }} {{ n }}</a>{% endfor %}
+</div>
+{% if not sel %}<div class="card">Nothing to check. 🎉</div>{% else %}
+<div class="row" style="align-items:flex-start;gap:18px">
+  <div style="flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:8px">
+    {% for d in docs %}
+    <a href="/tocheck?doc={{ d.id }}{% if kind %}&kind={{ kind|urlencode }}{% endif %}" class="card" style="padding:12px 14px;text-decoration:none;color:inherit;{% if sel and d.id==sel.id %}border:2px solid var(--brand){% endif %}">
+      <div class="row between"><b>{{ d.supplier or 'Unknown' }} · {{ d.doc_no or d.original_name[:18] }}</b><span class="hint">{{ (d.processed_at or '')[11:16] }}</span></div>
+      <div class="hint">{{ d.site }}</div>
+      <span class="chip c-TO-CHECK" style="margin-top:6px">{{ d.kind }}</span>
+    </a>{% endfor %}
+  </div>
+  <section class="card" style="flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
+    <div class="row between"><div><div style="font-size:20px;font-weight:700">{{ sel.supplier or 'Unknown supplier' }} · {{ sel.doc_no or sel.original_name }}</div>
+      <div class="hint">{{ sel.site }}{% if sel.doc_date %} · {{ sel.doc_date }}{% endif %}{% if sel.amount %} · ${{ '%.2f' % sel.amount }}{% endif %}</div></div>
+      <div class="row"><a href="/file/{{ sel.id }}" target="_blank">Open PDF</a><a href="/documents/{{ sel.id }}">Details</a></div></div>
+    <div class="warn"><b>Why it stopped:</b> {{ sel.reason or 'see details' }}</div>
+    {% if lines %}<div class="scroll"><table class="t"><thead><tr><th>Code</th><th>Description</th><th class="num">Qty</th><th class="num">Invoice</th><th class="num">Promo</th><th>Check</th></tr></thead><tbody>
+    {% for l in lines %}<tr {% if l.result=='PENDING' %}style="background:var(--tcbg)"{% endif %}><td>{{ l.code }}</td><td>{{ l.description }}{% if l.ai_read %} <span class="hint">(read by AI)</span>{% endif %}</td>
+      <td class="num">{{ '%g' % l.qty if l.qty is not none else '' }}</td><td class="num">{{ '%.2f' % l.invoice_value if l.invoice_value is not none else '' }}</td>
+      <td class="num">{{ '%.2f' % l.promo_value if l.promo_value is not none else '' }}</td><td><span class="chip c-{{ l.result.replace(' ','-') }}">{{ l.result }}</span></td></tr>{% endfor %}
+    </tbody></table></div>{% endif %}
+
+    {% for it in items if it.kind == 'new_product' %}
+    <form method="post" action="/review/{{ it.id }}/product">
+      <fieldset style="border:0;margin:0;padding:0">
+      <legend style="font-weight:600;margin-bottom:8px">Line {{ it.line_idx }}: <code>{{ it.data.code }}</code> "{{ it.data.description }}" is which promotion item?</legend>
+      {% for s in it.data.suggestions %}<label class="opt"><input type="radio" name="choice" value="{{ s.apn }}" required> {{ s.description }} {{ s.size }} <span class="hint" style="margin-left:auto">{% if loop.first %}best guess · {% endif %}barcode {{ s.apn }}</span></label>{% endfor %}
+      <label class="opt"><input type="radio" name="choice" value="none"> Not on promotion — leave it</label>
+      <label class="opt"><input type="radio" name="choice" value="manual"> Another product, barcode: <input type="text" name="barcode" style="max-width:220px"></label>
+      </fieldset>
+      <button>Save — PEARLY remembers it</button>
+    </form>
+    {% endfor %}
+    <div class="row">
+      <form method="post" action="/tocheck/{{ sel.id }}/again"><button class="light">I fixed it — check again</button></form>
+      <form method="post" action="/tocheck/{{ sel.id }}/byhand" class="row">
+        <select name="result" style="width:auto"><option>PRICE OK</option><option>PRICE ERROR</option><option>NO PC</option></select>
+        <button class="light">I checked it by hand</button></form>
+    </div>
+  </section>
+</div>{% endif %}
+{% endblock %}

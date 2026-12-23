@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Documents{% endblock %}
+{% block body %}
+<div><h1>Documents</h1><div class="lead">Everything PEARLY has checked. Open one to see the marked PDF and each line's result.</div></div>
+<form class="grid" method="get" style="align-items:end">
+  <div style="grid-column:span 2"><label class="f">Search</label><input type="text" name="q" value="{{ q }}" placeholder="Number, store or supplier"></div>
+  <div><label class="f">Result</label><select name="status"><option value="">All results</option>
+    {% for s in ['PRICE OK','PRICE ERROR','NO PC','TO CHECK','DOCKET'] %}<option {% if f_status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label class="f">When</label><select name="when">{% for k,v in [('today','Today'),('week','This week'),('month','This month'),('all','All')] %}<option value="{{ k }}" {% if when==k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+  <div><button>Show</button></div>
+</form>
+<div class="scroll"><table class="t">
+  <thead><tr><th>Checked</th><th>Store</th><th>Supplier</th><th>Type</th><th>Number</th><th class="num">Amount</th><th>Result</th><th>Docket</th><th>PDF</th></tr></thead>
+  <tbody>{% for d in docs %}
+  <tr><td>{{ (d.processed_at or '')[:16] }}</td><td>{{ d.site }}</td><td>{{ d.supplier or '?' }}</td><td>{{ d.doc_type }}</td>
+  <td><a href="/documents/{{ d.id }}">{{ d.doc_no or d.original_name }}</a></td>
+  <td class="num">{{ '%.2f' % d.amount if d.amount is not none else '' }}</td>
+  <td><span class="chip c-{{ (d.status or '').replace(' ','-') }}">{{ d.status }}</span></td>
+  <td class="hint">{{ d.docket_no or '' }}</td><td><a href="/file/{{ d.id }}" target="_blank">Open</a></td></tr>
+  {% else %}<tr><td colspan="9">No documents.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="row between hint"><span>Showing {{ docs|length }} of {{ total }}</span>
+<span class="row">{% if n > 0 %}<a class="btn light" href="?q={{ q }}&status={{ f_status }}&when={{ when }}&n={{ n-100 }}">Previous</a>{% endif %}
+{% if n + 100 < total %}<a class="btn light" href="?q={{ q }}&status={{ f_status }}&when={{ when }}&n={{ n+100 }}">Next</a>{% endif %}</span></div>
+{% endblock %}

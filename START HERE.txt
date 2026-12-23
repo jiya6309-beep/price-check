@@ -1,0 +1,26 @@
+PEARLY - PRICE CHECK BOT - START HERE
+=====================================
+
+INSTALL (once, on the PEARLY PC)
+  1. Run "PEARLY Setup 0.2.0.exe" and click Next until it finishes.
+     If Windows says "Windows protected your PC": More info -> Run anyway.
+  2. PEARLY opens in the browser. Create the admin account (name + PIN).
+  3. Settings -> set the store folders:
+     C:\SHAREPOINT\pearlenergy.com.au\Patel Group - Documents
+  4. Settings -> add each staff member (name + PIN).
+  5. Promotions -> upload the NSG Excel, then the staff promotion Excel.
+
+EVERY DAY
+  - PEARLY checks new scans by itself (Home -> automatic on).
+  - To check: fix what PEARLY couldn't finish, or check it by hand.
+  - Approvals: approve new suppliers and store names PEARLY found.
+  - Reports & Excels: account Excel and Price Error Excel.
+
+FROM OTHER OFFICE PCs
+  Settings -> tick "Let other office PCs open PEARLY", restart PEARLY.
+  Then open http://<name-of-the-PEARLY-PC>:8765 and log in.
+
+UPDATES
+  When a new version is in the updates folder, Home shows "Update ready".
+  Settings -> Install update. Settings and history are kept.
+  If anything goes wrong: Settings -> Go back to the previous version.

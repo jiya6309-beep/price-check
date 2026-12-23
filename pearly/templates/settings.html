@@ -1,0 +1,72 @@
+{% extends "base.html" %}{% block title %}Settings{% endblock %}
+{% block body %}
+<div><h1>Settings</h1><div class="lead">Most people never need to change these.{% if me.role != 'admin' %} Only an admin can save changes.{% endif %}</div></div>
+<form method="post" action="/settings/save" class="grid2">
+  <section class="card">
+    <h2>Folders</h2>
+    <label class="f">Store folders (SharePoint, synced by OneDrive)</label><input type="text" name="stores_root" value="{{ cfg.stores_root }}">
+    <div class="hint">PEARLY watches each store's {{ cfg.scan_folder }} and {{ cfg.invoices_folder }} folders. Older months are also checked on days 1–{{ cfg.older_months_days }}.</div>
+    <label class="f">Excels go to</label><input type="text" name="reports_dir" value="{{ cfg.reports_dir }}">
+    <label class="f">Backups of original scans (kept {{ cfg.backup_days }} days)</label><input type="text" name="backup_dir" value="{{ cfg.backup_dir }}">
+    <label class="f">Updates folder</label><input type="text" name="updates_dir" value="{{ cfg.updates_dir }}" placeholder="…\OFFICE INDIA\PEARLY UPDATES">
+    <label class="f">Name on the stamp</label><input type="text" name="checker_name" value="{{ cfg.checker_name }}">
+    <label class="opt" style="margin-top:12px"><input type="checkbox" name="allow_network" {% if cfg.allow_network %}checked{% endif %}> Let other office PCs open PEARLY (restart needed)</label>
+  </section>
+  <section class="card">
+    <h2>Reading</h2>
+    <div class="row between hint" style="border-bottom:1px solid var(--line);padding-bottom:8px"><span><b style="color:var(--ink)">Free plan</b> — text layer + local OCR on this PC</span><b style="color:var(--ok)">On · ₹0</b></div>
+    <label class="opt" style="margin-top:10px"><input type="checkbox" name="local_ai" {% if cfg.local_ai.enabled %}checked{% endif %}>
+      <span><b>Local AI for hard rows</b><br><span class="hint">Runs on this PC with Ollama ({{ cfg.local_ai.vision_model }}). Nothing sent online.</span></span></label>
+    <label class="f">Local AI daily limit (rows)</label><input type="number" name="ai_limit" value="{{ cfg.local_ai.daily_limit }}" min="0">
+    <label class="opt" style="margin-top:10px"><input type="checkbox" name="azure" {% if cfg.azure.enabled %}checked{% endif %}>
+      <span><b>Microsoft Azure for failed pages</b><br><span class="hint">Company Microsoft account · stops at the monthly limit · off by default</span></span></label>
+    <details><summary>Azure details</summary>
+      <label class="f">Endpoint</label><input type="text" name="azure_endpoint" value="{{ cfg.azure.endpoint }}">
+      <label class="f">Key {% if cfg.azure.key %}(saved — type a new one to replace){% endif %}</label><input type="password" name="azure_key">
+      <label class="f">Monthly limit (₹, at most 2,000)</label><input type="number" name="azure_cap" value="{{ cfg.azure.monthly_cap_inr }}" min="0" max="2000">
+    </details>
+    <label class="f">Reading workers (0 = automatic: {{ workers }} on this PC with {{ cores }} cores)</label><input type="number" name="workers" value="{{ cfg.reading.workers }}" min="0">
+  </section>
+  <div style="grid-column:1/-1"><button {% if me.role != 'admin' %}disabled{% endif %}>Save settings</button></div>
+</form>
+<div class="row">
+  <form method="post" action="/settings/test-ai"><button class="light">Test local AI</button></form>
+  {% if cfg.azure.enabled %}<form method="post" action="/settings/test-azure"><button class="light">Test Azure</button></form>{% endif %}
+  <form method="post" action="/settings/speedtest"><button class="light">Run speed test</button></form>
+</div>
+{% if speed %}<div class="card"><b>Speed test ({{ speed.when }})</b>
+<div class="hint">Text-layer page: {{ speed.text_layer_s }} s · OCR page: {{ speed.ocr_page_s }} s · {{ speed.workers }} workers on {{ speed.cores }} cores → about {{ speed.effective_s }} s per page
+· 7,500 pages ≈ {{ speed.hours_for_7500 }} h{% if speed.ai_crop_s %} · local AI row: {{ speed.ai_crop_s }} s{% endif %}</div></div>{% endif %}
+
+<div class="grid2">
+  <section class="card" id="updates"><h2>Updates</h2>
+    <div>Installed: <b>v{{ version }}</b>{% if update %} · Available: <b>v{{ update.version }}</b>{% endif %}</div>
+    {% if update %}<pre style="white-space:pre-wrap;font:13px inherit;color:var(--muted)">{{ update.notes }}</pre>
+      {% if not update.ok %}<div class="warn">{{ update.why }}</div>{% endif %}{% endif %}
+    {% if not installed %}<div class="hint">This copy was not installed with the installer, so it cannot update itself.</div>{% endif %}
+    <div class="row" style="margin-top:8px">
+      {% if update and update.ok %}<form method="post" action="/settings/update"><button>Install update</button></form>{% endif %}
+      {% if previous %}<form method="post" action="/settings/rollback"><button class="light">Go back to v{{ previous }}</button></form>{% endif %}
+    </div>
+    <div class="hint" style="margin-top:6px">Updates install between runs. Settings and history are backed up first and never overwritten.</div>
+  </section>
+  <section class="card"><h2>People</h2>
+    <table class="t"><tbody>{% for u in users %}<tr><td>{{ u.name }}</td><td class="hint">{{ u.role }}</td><td>{{ 'active' if u.active else 'off' }}</td>
+    <td>{% if me.role == 'admin' and u.name != me.name %}<form method="post" action="/settings/users/{{ u.id }}/toggle"><button class="light" style="min-height:32px;padding:4px 10px">{{ 'Turn off' if u.active else 'Turn on' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>
+    {% if me.role == 'admin' %}<form method="post" action="/settings/users" class="row" style="margin-top:10px">
+      <input type="text" name="name" placeholder="Name" required style="max-width:150px"><input type="password" name="pin" placeholder="PIN" inputmode="numeric" required style="max-width:110px">
+      <select name="role" style="max-width:110px"><option>staff</option><option>admin</option></select><button class="light">Add</button></form>{% endif %}
+  </section>
+</div>
+<section class="card"><h2>Lists PEARLY uses</h2>
+  <div class="hint">Download, change in Excel, upload. The old copy is kept.</div>
+  <div class="grid" style="margin-top:10px">
+  {% for key, label in [('suppliers','Supplier rules'),('sites','Sites'),('mapping','Product codes'),('special','Special lists'),('master','Account Excel format (MASTER)')] %}
+  <div style="border:1px solid var(--line);border-radius:10px;padding:12px"><b>{{ label }}</b>
+    <div class="row" style="margin-top:6px"><a href="/settings/file/{{ key }}">Download</a></div>
+    {% if me.role == 'admin' %}<form method="post" action="/settings/upload/{{ key }}" enctype="multipart/form-data" style="margin-top:6px">
+      <input type="file" name="file" accept=".xlsx" required style="font-size:12px;max-width:100%"><button class="light" style="min-height:32px;padding:4px 10px;margin-top:4px">Upload</button></form>{% endif %}
+  </div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

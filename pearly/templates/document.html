@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}{{ d.doc_no }}{% endblock %}
+{% block body %}
+<p style="margin:0"><a href="/documents">← All documents</a></p>
+<div><h1>{{ d.supplier or 'Unknown supplier' }} · {{ d.doc_no or d.original_name }}</h1>
+<div class="lead"><span class="chip c-{{ (d.status or '').replace(' ','-') }}">{{ d.status }}</span>
+  {{ d.site }} ({{ d.state or 'state?' }}) · {{ d.company }} · {{ d.doc_type }} dated {{ d.doc_date }} · checked {{ d.processed_at }}{% if d.checked_by %} · by {{ d.checked_by }}{% endif %}
+  · read by {{ d.ocr_engine }}{% if d.ai_used %} + local AI{% endif %}{% if d.seconds %} · {{ d.seconds }} s{% endif %}</div></div>
+{% if d.reason %}<div class="warn">{{ d.reason }}</div>{% endif %}
+<div class="row">
+  <a class="btn" href="/file/{{ d.id }}" target="_blank">Open marked PDF</a>
+  <a class="btn light" href="/file/{{ d.id }}?original=1" target="_blank">Open original scan</a>
+  <form method="post" action="/tocheck/{{ d.id }}/again"><button class="light">Check again</button></form>
+</div>
+<div class="hint">File: {{ d.current_path }}{% if d.docket_no %} · docket {{ d.docket_no }} ({{ d.docket_date }}){% endif %}</div>
+<h2>Lines</h2>
+<div class="scroll"><table class="t">
+  <thead><tr><th>#</th><th>Code</th><th>Description</th><th class="num">Qty</th><th class="num">Invoice / ctn</th><th class="num">Promo / ctn</th><th class="num">Diff</th><th>Result</th><th>Note</th></tr></thead>
+  <tbody>{% for l in lines %}
+  <tr><td>{{ l.idx }}</td><td>{{ l.code }}</td><td>{{ l.description }}{% if l.promo_desc %}<div class="hint">promo: {{ l.promo_desc }} ({{ l.promo_type }})</div>{% endif %}{% if l.ai_read %}<div class="hint">read by local AI</div>{% endif %}</td>
+  <td class="num">{{ '%g' % l.qty if l.qty is not none else '' }}</td>
+  <td class="num">{{ '%.2f' % l.invoice_value if l.invoice_value is not none else '' }}</td>
+  <td class="num">{{ '%.2f' % l.promo_value if l.promo_value is not none else '' }}</td>
+  <td class="num">{{ '%.2f' % l.diff if l.diff is not none else '' }}</td>
+  <td><span class="chip c-{{ l.result.replace(' ','-') }}">{{ l.result }}</span></td><td>{{ l.note }}</td></tr>
+  {% else %}<tr><td colspan="9">No lines were read.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if reviews %}<h2>History</h2>
+<table class="t"><tbody>{% for r in reviews %}<tr><td class="hint">{{ r.created_at }}</td><td>{{ r.message }}</td><td>{{ r.status }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% endblock %}
